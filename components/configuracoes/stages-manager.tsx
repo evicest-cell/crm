@@ -135,12 +135,15 @@ export function StagesManager({ initialEtapas }: StagesManagerProps) {
     const hasError = results.some((r) => r.error)
     if (hasError) {
       toast.error('Erro ao reordenar etapas.')
-      setEtapas((prev) =>
-        originalOrder.map((orig) => {
+      setEtapas((prev) => {
+        const restored = originalOrder.map((orig) => {
           const current = prev.find((e) => e.id === orig.id)
           return current ? { ...current, ordem: orig.ordem } : orig
         })
-      )
+        const restoredIds = new Set(originalOrder.map((e) => e.id))
+        const added = prev.filter((e) => !restoredIds.has(e.id))
+        return [...restored, ...added]
+      })
     }
   }
 
