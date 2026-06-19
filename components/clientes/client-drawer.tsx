@@ -49,7 +49,10 @@ export function ClientDrawer({ open, onOpenChange, cliente, onSaved }: ClientDra
   async function onSubmit(data: ClienteFormData) {
     const supabase = createClient()
     const { data: { user } } = await supabase.auth.getUser()
-    if (!user) return
+    if (!user) {
+      toast.error('Sessão expirada. Faça login novamente.')
+      return
+    }
 
     const payload = {
       nome: data.nome,

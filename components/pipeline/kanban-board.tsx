@@ -75,6 +75,8 @@ export function KanbanBoard({ initialEtapas, initialNegocios, clientes }: Kanban
             : n
         )
       )
+    } else {
+      toast.success('Negócio movido.')
     }
   }
 

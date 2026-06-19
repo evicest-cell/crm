@@ -2,7 +2,8 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { ArrowLeft } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
-import type { Cliente, NegocioComCliente } from '@/lib/types'
+import { EditClienteButton } from '@/components/clientes/edit-cliente-button'
+import type { Cliente, Negocio } from '@/lib/types'
 
 interface Props {
   params: { id: string }
@@ -15,7 +16,7 @@ export default async function ClienteProfilePage({ params }: Props) {
     supabase.from('clientes').select('*').eq('id', params.id).single(),
     supabase
       .from('negocios')
-      .select('*, clientes(nome)')
+      .select('*')
       .eq('cliente_id', params.id)
       .order('criado_em', { ascending: false }),
   ])
@@ -36,8 +37,13 @@ export default async function ClienteProfilePage({ params }: Props) {
           <ArrowLeft className="h-4 w-4" />
           Voltar para Clientes
         </Link>
-        <h1 className="text-2xl font-bold text-gray-900">{c.nome}</h1>
-        {c.empresa && <p className="text-gray-500">{c.empresa}</p>}
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <h1 className="text-2xl font-bold text-gray-900">{c.nome}</h1>
+            {c.empresa && <p className="text-gray-500">{c.empresa}</p>}
+          </div>
+          <EditClienteButton cliente={c} />
+        </div>
       </div>
 
       <div className="bg-white rounded-lg border p-6 space-y-4">
@@ -75,7 +81,7 @@ export default async function ClienteProfilePage({ params }: Props) {
       <div>
         <h2 className="font-semibold text-gray-700 mb-4">Negócios</h2>
         <div className="space-y-2">
-          {(negocios as NegocioComCliente[])?.map((negocio) => (
+          {(negocios as Negocio[])?.map((negocio) => (
             <div
               key={negocio.id}
               className="flex items-center justify-between p-4 bg-white rounded-lg border"

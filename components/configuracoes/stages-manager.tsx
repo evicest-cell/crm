@@ -38,15 +38,29 @@ function SortableStage({
     id: etapa.id,
   })
   const style = { transform: CSS.Transform.toString(transform), transition }
+  const [originalNome, setOriginalNome] = useState(etapa.nome)
 
   async function saveRename() {
-    if (!etapa.nome.trim()) return
+    if (!etapa.nome.trim()) {
+      toast.error('O nome não pode ser vazio.')
+      onRename(etapa.id, originalNome)
+      return
+    }
+    const trimmed = etapa.nome.trim()
+    if (trimmed === originalNome) return
     const supabase = createClient()
     const { error } = await supabase
       .from('etapas_pipeline')
-      .update({ nome: etapa.nome.trim() })
+      .update({ nome: trimmed })
       .eq('id', etapa.id)
-    if (error) toast.error('Erro ao renomear etapa.')
+    if (error) {
+      toast.error('Erro ao renomear etapa.')
+      onRename(etapa.id, originalNome)
+    } else {
+      toast.success('Etapa renomeada.')
+      onRename(etapa.id, trimmed)
+      setOriginalNome(trimmed)
+    }
   }
 
   return (
@@ -69,6 +83,7 @@ function SortableStage({
       <Input
         value={etapa.nome}
         onChange={(e) => onRename(etapa.id, e.target.value)}
+        onFocus={() => setOriginalNome(etapa.nome)}
         onBlur={saveRename}
         className="flex-1 h-8 border-0 p-0 focus-visible:ring-0 text-sm font-medium"
       />
@@ -120,7 +135,12 @@ export function StagesManager({ initialEtapas }: StagesManagerProps) {
     const hasError = results.some((r) => r.error)
     if (hasError) {
       toast.error('Erro ao reordenar etapas.')
-      setEtapas(originalOrder)
+      setEtapas((prev) =>
+        originalOrder.map((orig) => {
+          const current = prev.find((e) => e.id === orig.id)
+          return current ? { ...current, ordem: orig.ordem } : orig
+        })
+      )
     }
   }
 

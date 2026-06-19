@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from 'react'
 import Link from 'next/link'
-import { Plus, Search } from 'lucide-react'
+import { Plus, Pencil, Search } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { ClientDrawer } from './client-drawer'
@@ -67,6 +67,7 @@ export function ClientTable({ initialClientes }: ClientTableProps) {
               <th className="text-left px-4 py-3 font-medium text-gray-600">Empresa</th>
               <th className="text-left px-4 py-3 font-medium text-gray-600">Email</th>
               <th className="text-left px-4 py-3 font-medium text-gray-600">Telefone</th>
+              <th className="px-4 py-3" />
             </tr>
           </thead>
           <tbody>
@@ -83,6 +84,15 @@ export function ClientTable({ initialClientes }: ClientTableProps) {
                 <td className="px-4 py-3 text-gray-600">{cliente.empresa ?? '—'}</td>
                 <td className="px-4 py-3 text-gray-600">{cliente.email ?? '—'}</td>
                 <td className="px-4 py-3 text-gray-600">{cliente.telefone ?? '—'}</td>
+                <td className="px-4 py-3">
+                  <button
+                    onClick={() => { setEditingCliente(cliente); setDrawerOpen(true) }}
+                    className="text-gray-400 hover:text-gray-700 transition-colors"
+                    title="Editar cliente"
+                  >
+                    <Pencil className="h-4 w-4" />
+                  </button>
+                </td>
               </tr>
             ))}
             {filtered.length === 0 && (

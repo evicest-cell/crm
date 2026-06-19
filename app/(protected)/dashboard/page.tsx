@@ -14,7 +14,7 @@ export default async function DashboardPage() {
   ] = await Promise.all([
     supabase.from('clientes').select('*', { count: 'exact', head: true }),
     supabase.from('negocios').select('*', { count: 'exact', head: true }),
-    supabase.from('negocios').select('valor'),
+    supabase.from('negocios').select('valor').range(0, 9999),
     supabase
       .from('negocios')
       .select('*, clientes(nome)')
