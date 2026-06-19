@@ -19,6 +19,7 @@ export const negocioSchema = z.object({
 export const etapaSchema = z.object({
   nome: z.string().min(1, 'Nome é obrigatório'),
   cor: z.string().regex(/^#[0-9A-Fa-f]{6}$/, 'Cor inválida — use formato #rrggbb'),
+  ordem: z.number().int().min(0).optional(),
 })
 
 export type ClienteFormData = z.infer<typeof clienteSchema>
