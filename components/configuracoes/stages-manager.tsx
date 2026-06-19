@@ -29,10 +29,12 @@ function SortableStage({
   etapa,
   onDelete,
   onRename,
+  onRecolor,
 }: {
   etapa: EtapaPipeline
   onDelete: (id: string) => void
   onRename: (id: string, nome: string) => void
+  onRecolor: (id: string, cor: string) => void
 }) {
   const { attributes, listeners, setNodeRef, transform, transition } = useSortable({
     id: etapa.id,
@@ -63,6 +65,18 @@ function SortableStage({
     }
   }
 
+  async function saveRecolor(cor: string) {
+    const supabase = createClient()
+    const { error } = await supabase
+      .from('etapas_pipeline')
+      .update({ cor })
+      .eq('id', etapa.id)
+    if (error) {
+      toast.error('Erro ao alterar cor.')
+      onRecolor(etapa.id, etapa.cor)
+    }
+  }
+
   return (
     <div
       ref={setNodeRef}
@@ -76,9 +90,13 @@ function SortableStage({
       >
         <GripVertical className="h-4 w-4" />
       </button>
-      <span
-        className="w-4 h-4 rounded-full flex-shrink-0 border"
-        style={{ backgroundColor: etapa.cor }}
+      <input
+        type="color"
+        value={etapa.cor}
+        onChange={(e) => onRecolor(etapa.id, e.target.value)}
+        onBlur={(e) => saveRecolor(e.target.value)}
+        title="Alterar cor"
+        className="w-5 h-5 rounded-full flex-shrink-0 cursor-pointer border-0 p-0 bg-transparent"
       />
       <Input
         value={etapa.nome}
@@ -213,6 +231,10 @@ export function StagesManager({ initialEtapas }: StagesManagerProps) {
     setEtapas((prev) => prev.map((e) => (e.id === id ? { ...e, nome } : e)))
   }
 
+  function handleRecolor(id: string, cor: string) {
+    setEtapas((prev) => prev.map((e) => (e.id === id ? { ...e, cor } : e)))
+  }
+
   return (
     <div className="space-y-4">
       {etapas.length === 0 && (
@@ -237,6 +259,7 @@ export function StagesManager({ initialEtapas }: StagesManagerProps) {
                 etapa={etapa}
                 onDelete={handleDelete}
                 onRename={handleRename}
+                onRecolor={handleRecolor}
               />
             ))}
           </div>

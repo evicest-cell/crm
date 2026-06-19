@@ -42,6 +42,7 @@ export function KanbanColumn({ etapa, negocios, clientes, onNegocioAdded }: Kanb
         }`}
       >
         <SortableContext
+          id={etapa.id}
           items={negocios.map((n) => n.id)}
           strategy={verticalListSortingStrategy}
         >
