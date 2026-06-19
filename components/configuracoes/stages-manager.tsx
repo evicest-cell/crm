@@ -108,11 +108,16 @@ export function StagesManager({ initialEtapas }: StagesManagerProps) {
     setEtapas(reordered)
 
     const supabase = createClient()
-    await Promise.all(
-      reordered.map((e) =>
-        supabase.from('etapas_pipeline').update({ ordem: e.ordem }).eq('id', e.id)
+    try {
+      await Promise.all(
+        reordered.map((e) =>
+          supabase.from('etapas_pipeline').update({ ordem: e.ordem }).eq('id', e.id)
+        )
       )
-    )
+    } catch {
+      toast.error('Erro ao reordenar etapas.')
+      setEtapas(etapas) // rollback to pre-drag state
+    }
   }
 
   async function handleAdd() {
