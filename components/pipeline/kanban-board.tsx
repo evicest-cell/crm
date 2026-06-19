@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
 import {
   DndContext,
   DragOverlay,
@@ -41,7 +42,15 @@ export function KanbanBoard({ initialEtapas, initialNegocios, clientes }: Kanban
     if (!over) return
 
     const negocioId = active.id as string
-    const targetEtapaId = over.id as string
+
+    // Resolve target etapa: dropping on column background gives etapa.id,
+    // dropping on a card gives the card's id — fall back to containerId
+    const isEtapaId = etapas.some((e) => e.id === (over.id as string))
+    const targetEtapaId = isEtapaId
+      ? (over.id as string)
+      : (over.data.current?.sortable?.containerId as string | undefined)
+
+    if (!targetEtapaId) return
 
     const negocio = negocios.find((n) => n.id === negocioId)
     if (!negocio || negocio.etapa_id === targetEtapaId) return
@@ -77,9 +86,9 @@ export function KanbanBoard({ initialEtapas, initialNegocios, clientes }: Kanban
         <p>Nenhuma etapa configurada.</p>
         <p className="text-sm mt-1">
           Vá em{' '}
-          <a href="/configuracoes" className="text-blue-500 hover:underline">
+          <Link href="/configuracoes" className="text-blue-500 hover:underline">
             Configurações
-          </a>{' '}
+          </Link>{' '}
           para criar suas etapas.
         </p>
       </div>
