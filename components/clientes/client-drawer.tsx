@@ -64,7 +64,7 @@ export function ClientDrawer({ open, onOpenChange, cliente, onSaved }: ClientDra
       ? await supabase.from('clientes').update(payload).eq('id', cliente.id).select().single()
       : await supabase.from('clientes').insert(payload).select().single()
 
-    if (result.error) {
+    if (result.error || !result.data) {
       toast.error('Erro ao salvar cliente.')
       return
     }

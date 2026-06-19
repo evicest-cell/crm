@@ -6,17 +6,24 @@ import type { NegocioComCliente } from '@/lib/types'
 export default async function DashboardPage() {
   const supabase = await createClient()
 
-  const [{ count: totalClientes }, { data: negocios }] = await Promise.all([
+  const [
+    { count: totalClientes },
+    { count: totalNegocios },
+    { data: valores },
+    { data: recentes },
+  ] = await Promise.all([
     supabase.from('clientes').select('*', { count: 'exact', head: true }),
+    supabase.from('negocios').select('*', { count: 'exact', head: true }),
+    supabase.from('negocios').select('valor'),
     supabase
       .from('negocios')
       .select('*, clientes(nome)')
-      .order('criado_em', { ascending: false }),
+      .order('criado_em', { ascending: false })
+      .limit(5),
   ])
 
-  const totalNegocios = negocios?.length ?? 0
-  const valorTotal = negocios?.reduce((sum, n) => sum + (Number(n.valor) || 0), 0) ?? 0
-  const recentes = (negocios as NegocioComCliente[] | null)?.slice(0, 5) ?? []
+  const valorTotal = valores?.reduce((sum, n) => sum + (Number(n.valor) || 0), 0) ?? 0
+  const negociosRecentes = (recentes as NegocioComCliente[] | null) ?? []
 
   const brl = (value: number) =>
     new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value)
@@ -42,7 +49,7 @@ export default async function DashboardPage() {
             <TrendingUp className="h-4 w-4 text-gray-400" />
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold">{totalNegocios}</div>
+            <div className="text-3xl font-bold">{totalNegocios ?? 0}</div>
           </CardContent>
         </Card>
 
@@ -60,7 +67,7 @@ export default async function DashboardPage() {
       <div>
         <h2 className="text-lg font-semibold text-gray-700 mb-4">Negócios Recentes</h2>
         <div className="space-y-2">
-          {recentes.map((negocio) => (
+          {negociosRecentes.map((negocio) => (
             <div
               key={negocio.id}
               className="flex items-center justify-between p-4 bg-white rounded-lg border"
@@ -74,7 +81,7 @@ export default async function DashboardPage() {
               )}
             </div>
           ))}
-          {recentes.length === 0 && (
+          {negociosRecentes.length === 0 && (
             <p className="text-gray-400 text-sm">Nenhum negócio cadastrado ainda.</p>
           )}
         </div>

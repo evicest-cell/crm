@@ -63,10 +63,12 @@ export default async function ClienteProfilePage({ params }: Props) {
           </div>
         </dl>
         {c.notas && (
-          <div>
-            <dt className="text-gray-500 text-sm">Notas</dt>
-            <dd className="mt-1 text-sm whitespace-pre-wrap text-gray-800">{c.notas}</dd>
-          </div>
+          <dl>
+            <div>
+              <dt className="text-gray-500 text-sm">Notas</dt>
+              <dd className="mt-1 text-sm whitespace-pre-wrap text-gray-800">{c.notas}</dd>
+            </div>
+          </dl>
         )}
       </div>
 

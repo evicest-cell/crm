@@ -69,7 +69,11 @@ export function KanbanBoard({ initialEtapas, initialNegocios, clientes }: Kanban
     if (error) {
       toast.error('Erro ao mover negócio.')
       setNegocios((prev) =>
-        prev.map((n) => (n.id === negocioId ? { ...n, etapa_id: prevEtapaId } : n))
+        prev.map((n) =>
+          n.id === negocioId && n.etapa_id === targetEtapaId
+            ? { ...n, etapa_id: prevEtapaId }
+            : n
+        )
       )
     }
   }

@@ -40,10 +40,11 @@ function SortableStage({
   const style = { transform: CSS.Transform.toString(transform), transition }
 
   async function saveRename() {
+    if (!etapa.nome.trim()) return
     const supabase = createClient()
     const { error } = await supabase
       .from('etapas_pipeline')
-      .update({ nome: etapa.nome })
+      .update({ nome: etapa.nome.trim() })
       .eq('id', etapa.id)
     if (error) toast.error('Erro ao renomear etapa.')
   }
@@ -101,6 +102,7 @@ export function StagesManager({ initialEtapas }: StagesManagerProps) {
 
     const oldIndex = etapas.findIndex((e) => e.id === active.id)
     const newIndex = etapas.findIndex((e) => e.id === over.id)
+    const originalOrder = etapas
     const reordered = arrayMove(etapas, oldIndex, newIndex).map((e, i) => ({
       ...e,
       ordem: i,
@@ -108,8 +110,9 @@ export function StagesManager({ initialEtapas }: StagesManagerProps) {
     setEtapas(reordered)
 
     const supabase = createClient()
+    const changed = reordered.filter((_, i) => reordered[i].id !== originalOrder[i].id)
     const results = await Promise.all(
-      reordered.map((e) =>
+      changed.map((e) =>
         supabase.from('etapas_pipeline').update({ ordem: e.ordem }).eq('id', e.id)
       )
     )
@@ -117,7 +120,7 @@ export function StagesManager({ initialEtapas }: StagesManagerProps) {
     const hasError = results.some((r) => r.error)
     if (hasError) {
       toast.error('Erro ao reordenar etapas.')
-      setEtapas(etapas) // rollback to pre-drag order
+      setEtapas(originalOrder)
     }
   }
 
@@ -158,12 +161,17 @@ export function StagesManager({ initialEtapas }: StagesManagerProps) {
 
   async function handleDelete(id: string) {
     const supabase = createClient()
-    const { count } = await supabase
+    const { count, error: countError } = await supabase
       .from('negocios')
       .select('*', { count: 'exact', head: true })
       .eq('etapa_id', id)
 
-    if (count && count > 0) {
+    if (countError || count === null) {
+      toast.error('Não foi possível verificar os negócios vinculados.')
+      return
+    }
+
+    if (count > 0) {
       toast.error(`Esta etapa tem ${count} negócio(s). Mova-os antes de deletar.`)
       return
     }
